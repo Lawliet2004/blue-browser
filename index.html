@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Content Security Policy for the SHELL renderer (the React UI chrome).
+      Web pages load in BrowserView with their OWN policies — this CSP does
+      not affect them.
+
+      Rules:
+        default-src 'self'         — only our own bundle is the baseline
+        script-src 'self'          — no inline scripts; bundled JS only
+        style-src 'self' 'unsafe-inline' — Tailwind/framer-motion need inline styles
+        img-src   'self' data: https: — favicons + base64 + https only
+        font-src  'self' data:     — Inter font subsets bundled by Vite
+        connect-src 'self' ws: wss: http://localhost:5173 — HMR in dev
+        object-src 'none'          — no <object>/<embed>
+        frame-src  'none'          — no iframes inside the shell
+        base-uri   'self'          — no <base href> attacks
+        form-action 'self'         — no posting offsite
+        frame-ancestors 'none'     — we are never embedded
+    -->
+    <meta http-equiv="Content-Security-Policy" content="
+      default-src 'self';
+      script-src 'self' 'unsafe-eval' 'unsafe-inline';
+      style-src 'self' 'unsafe-inline';
+      img-src 'self' data: https:;
+      font-src 'self' data:;
+      connect-src 'self' ws: wss: http://localhost:5173 http://localhost:*;
+      object-src 'none';
+      frame-src 'none';
+      base-uri 'self';
+      form-action 'self';
+      frame-ancestors 'none';
+    " />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chrome Clone</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

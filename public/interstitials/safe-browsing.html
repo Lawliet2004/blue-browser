@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deceptive site ahead</title>
+  <style>
+    :root {
+      --bg: #d93025;
+      --text: #ffffff;
+      --secondary-bg: rgba(255, 255, 255, 0.1);
+      --btn-bg: #ffffff;
+      --btn-text: #d93025;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: left;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      width: 100%;
+    }
+    .icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 400;
+      margin-bottom: 16px;
+    }
+    p {
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 32px;
+      opacity: 0.9;
+    }
+    .actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    button {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .advanced-link {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      opacity: 0.7;
+      cursor: pointer;
+    }
+    .advanced-link:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    #advanced-panel {
+      display: none;
+      margin-top: 32px;
+      padding: 16px;
+      background: var(--secondary-bg);
+      border-radius: 4px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">⚠️</div>
+    <h1>Deceptive site ahead</h1>
+    <p>Attackers on <strong><span id="hostname">example.com</span></strong> may trick you into doing something dangerous like installing software or revealing your personal information (for example, passwords, phone numbers, or credit cards).</p>
+    
+    <div class="actions">
+      <button id="back-btn">Back to safety</button>
+      <div id="advanced-toggle" class="advanced-link">Advanced</div>
+    </div>
+
+    <div id="advanced-panel">
+      <p>This site has been reported as unsafe. The browser blocks access to help protect your security.</p>
+      <div id="proceed-btn" class="advanced-link" style="opacity: 1; font-weight: 500;">Proceed to <span id="target-url-short">example.com</span> (unsafe)</div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get('target') || 'http://example.com';
+    let host = 'example.com';
+    try {
+      host = new URL(target).hostname;
+    } catch(e) {}
+    
+    document.getElementById('hostname').textContent = host;
+    document.getElementById('target-url-short').textContent = host;
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      if (window.interstitial) {
+        window.interstitial.goBack();
+      } else {
+        window.history.back();
+      }
+    });
+
+    document.getElementById('advanced-toggle').addEventListener('click', () => {
+      const panel = document.getElementById('advanced-panel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    });
+
+    document.getElementById('proceed-btn').addEventListener('click', () => {
+      if (window.interstitial) {
+        window.interstitial.proceed(target);
+      } else {
+        window.location.href = target;
+      }
+    });
+  </script>
+</body>
+</html>

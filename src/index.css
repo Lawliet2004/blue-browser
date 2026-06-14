@@ -1,0 +1,389 @@
+@import '@fontsource-variable/inter';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =============================================================
+   Design tokens — driven by CSS vars so accent + dark mode swap.
+   Values are space-separated R G B (0-255) so Tailwind <alpha-value>
+   replacement works for opacity modifiers.
+   ============================================================= */
+
+:root {
+  /* Surfaces (light) */
+  --surface: 255 255 255;
+  --surface-elevated: 255 255 255;
+  --surface-overlay: 248 249 250;
+  --surface-hover: 241 243 244;
+  --surface-active: 232 234 237;
+  --border-subtle: 218 220 224;
+  --border-default: 218 220 224;
+  --text-primary: 32 33 36;
+  --text-secondary: 95 99 104;
+  --text-muted: 128 134 139;
+
+  /* Chrome bar surfaces */
+  --tabbar-bg: 222 225 230;
+  --toolbar-bg: 241 243 244;
+
+  /* Accent (default Chrome blue) */
+  --accent-50: 232 240 254;
+  --accent-100: 209 226 253;
+  --accent-200: 174 203 250;
+  --accent-300: 138 180 248;
+  --accent-400: 102 157 246;
+  --accent-500: 26 115 232;
+  --accent-600: 24 90 188;
+  --accent-700: 23 78 166;
+  --accent-800: 21 66 144;
+  --accent-900: 17 55 122;
+
+  /* Window controls */
+  --window-control-hover: 0 0 0 / 0.06;
+
+  color-scheme: light;
+}
+
+.dark {
+  --surface: 32 33 36;
+  --surface-elevated: 41 42 45;
+  --surface-overlay: 53 54 58;
+  --surface-hover: 60 64 67;
+  --surface-active: 71 75 79;
+  --border-subtle: 60 64 67;
+  --border-default: 71 75 79;
+  --text-primary: 232 234 237;
+  --text-secondary: 189 193 198;
+  --text-muted: 154 160 166;
+
+  --tabbar-bg: 18 18 20;
+  --toolbar-bg: 32 33 36;
+
+  color-scheme: dark;
+}
+
+/* =============================================================
+   Base reset + typography
+   ============================================================= */
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background: rgb(var(--surface));
+  color: rgb(var(--text-primary));
+  user-select: none;
+}
+
+/* Inputs and contenteditable areas should allow text selection */
+input, textarea, [contenteditable], .selectable {
+  user-select: text;
+}
+
+/* Premium scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--text-muted) / 0.25);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--text-muted) / 0.5);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* Hide scrollbars on tab strip, etc. */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+/* Glass effect helper */
+.glass {
+  background: rgb(var(--surface-elevated) / var(--shell-opacity, 0.85));
+  backdrop-filter: blur(var(--shell-blur, 12px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--shell-blur, 12px)) saturate(180%);
+  border: 1px solid rgb(var(--border-subtle) / 0.5);
+}
+
+.dark .glass {
+  background: rgb(var(--surface-elevated) / var(--shell-opacity, 0.85));
+}
+
+.shell-glass {
+  backdrop-filter: blur(var(--shell-blur, 12px));
+  -webkit-backdrop-filter: blur(var(--shell-blur, 12px));
+  background-color: rgb(var(--surface-elevated) / var(--shell-opacity, 0.95)) !important;
+}
+
+/* Drag region helpers */
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Focus ring utility */
+.focus-ring {
+  outline: none;
+  transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.focus-ring:focus-visible {
+  box-shadow: 0 0 0 2px rgb(var(--accent-500) / 0.6),
+              0 0 0 4px rgb(var(--accent-500) / 0.18);
+}
+
+/* High-contrast mode */
+.high-contrast {
+  --border-subtle: 0 0 0;
+  --border-default: 0 0 0;
+}
+.dark.high-contrast {
+  --border-subtle: 255 255 255;
+  --border-default: 255 255 255;
+}
+
+/* Reduce motion */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Selection */
+::selection {
+  background: rgb(var(--accent-500) / 0.25);
+  color: rgb(var(--text-primary));
+}
+
+/* Shimmer for loading indicators */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--accent-500) / 0.18) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* Tab connector — bottom strip between active tab + toolbar */
+.tab-connector {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgb(var(--toolbar-bg));
+}
+
+/* Focus outline for keyboard nav */
+*:focus {
+  outline: none;
+}
+
+/* Font size scale via root class */
+.fs-small { font-size: 13px; }
+.fs-medium { font-size: 14px; }
+.fs-large { font-size: 16px; }
+.fs-xlarge { font-size: 18px; }
+
+/* Font family swap */
+.ff-system { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.ff-serif { font-family: ui-serif, Georgia, 'Times New Roman', serif; }
+.ff-mono { font-family: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace; }
+
+/* Vertical tab sidebar — width animation handled by framer-motion */
+.vertical-tab-sidebar {
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  contain: layout style;
+}
+
+/* During sidebar animation, disable blur for performance and promote to GPU layer */
+.sidebar-animating .vertical-tab-sidebar {
+  will-change: width, transform;
+  /* contain: paint isolates the sidebar into its own GPU layer so its resize
+     does not invalidate or repaint the BrowserView / website behind it. */
+  contain: layout style paint;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Disable expensive backdrop-filter during framer-motion animations.
+   These animations typically only animate transform/opacity, so the blur
+   doesn't add visual value and causes jitter. */
+.glass[style*="will-change"],
+.shell-glass[style*="will-change"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Animated gradient shifting background */
+@keyframes ntp-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-shift {
+  background-size: 400% 400% !important;
+  animation: ntp-gradient-shift 18s ease infinite !important;
+}
+
+
+
+
+/* =============================================================
+   xterm.js terminal host
+   -----------------------------------------------------------------
+   The xterm container has zero CSS padding so FitAddon can compute
+   exact rows/cols from the container dimensions. Visual padding
+   lives INSIDE xterm's own viewport so it doesn't enter into the
+   row math. Without this split, the bottom prompt line gets clipped
+   below the visible area because xterm renders one row beyond what
+   the container can show.
+   ============================================================= */
+
+.terminal-host .xterm {
+  /* Fill the host so FitAddon's parent.clientHeight measurement equals
+     the entire visible area. box-sizing: border-box ensures our padding
+     comes OUT of that 100%, so total height stays equal to the host. */
+  height: 100% !important;
+  box-sizing: border-box;
+  padding: 8px 4px 8px 8px;
+}
+
+/* xterm injects a couple of <textarea>/<div> helpers that should be
+   click-through so the host's onMouseDown can steal focus reliably. */
+.terminal-host .xterm-helpers,
+.terminal-host .xterm-helper-textarea {
+  pointer-events: auto;
+}
+
+/* Tighten xterm's default scrollbar to match the rest of the UI. */
+.terminal-host .xterm-viewport::-webkit-scrollbar {
+  width: 10px;
+}
+.terminal-host .xterm-viewport::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+.terminal-host .xterm-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Custom Cursor Sizes (Accessibility) */
+.cursor-medium, .cursor-medium * {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="black" stroke="white" stroke-width="1.5" d="M4.5 3v15.3l4.4-4.3 3 7 3.5-1.5-3-7 5.6-.2z"/></svg>') 4 4, auto;
+}
+.cursor-large, .cursor-large * {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="black" stroke="white" stroke-width="1.5" d="M4.5 3v15.3l4.4-4.3 3 7 3.5-1.5-3-7 5.6-.2z"/></svg>') 5 5, auto;
+}
+.cursor-xlarge, .cursor-xlarge * {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24"><path fill="black" stroke="white" stroke-width="1.5" d="M4.5 3v15.3l4.4-4.3 3 7 3.5-1.5-3-7 5.6-.2z"/></svg>') 6 6, auto;
+}
+
+/* Allow pointer elements inside larger cursor mode to keep pointer cursor */
+.cursor-medium a, .cursor-medium button, .cursor-medium [role="button"], .cursor-medium .cursor-pointer {
+  cursor: pointer;
+}
+.cursor-large a, .cursor-large button, .cursor-large [role="button"], .cursor-large .cursor-pointer {
+  cursor: pointer;
+}
+.cursor-xlarge a, .cursor-xlarge button, .cursor-xlarge [role="button"], .cursor-xlarge .cursor-pointer {
+  cursor: pointer;
+}
+
+/* Vertical Tab Strip Shrink scroll behavior */
+.vertical-tabs-shrink [role="tab"] {
+  height: 28px !important;
+}
+.vertical-tabs-shrink [role="tab"] .w-9.h-8 {
+  height: 24px !important;
+  width: 24px !important;
+}
+.vertical-tabs-shrink [role="tab"] span {
+  font-size: 12px !important;
+}
+
+/* =============================================================
+   Browser Responsive Sizing & Layout fixes
+   ============================================================= */
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+.sidebar {
+  /* Width is dynamic, but we prevent shrinking below flex baseline */
+  flex-shrink: 0;
+}
+
+.main-browser {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.toolbar {
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+}
+
+.browser-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+}
+
+.browser-view,
+webview,
+iframe {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  border: none;
+  display: block;
+}
+
+
